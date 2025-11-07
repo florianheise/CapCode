@@ -20,17 +20,10 @@ def clear_text():
     text_entry.delete("1.0", tk.END)
     result_label.config(text="Text field cleared.")
 
-
-
-
 def resource_path(relative_path):
     """ Get absolute path to resource, works for dev and for PyInstaller """
     base_path = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(base_path, relative_path)
-
-
-
-
 
 # Create the main window
 root = tk.Tk()
@@ -58,4 +51,3 @@ result_label.pack()
 # Run the application
 root.mainloop()
 
-# Write your code here :-)
