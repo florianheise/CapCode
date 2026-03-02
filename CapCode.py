@@ -1,4 +1,3 @@
-
 import tkinter as tk
 from tkinter import filedialog, messagebox
 import pyperclip
@@ -9,6 +8,10 @@ import sys
 # --- New imports for QR generation and image display ---
 import qrcode
 from PIL import Image, ImageTk
+
+# --- New imports for calendar display ---
+import calendar
+from datetime import date
 
 def convert_to_caps():
     input_text = text_entry.get("1.0", tk.END).strip()
@@ -99,6 +102,58 @@ def on_box_size_change(_evt=None):
         # Re-generate to reflect new size
         generate_qr()
 
+# --- Calendar helpers ---
+
+def build_current_month_calendar():
+    """
+    Build a month grid for the current month with the current day highlighted.
+    Renders into calendar_grid inside calendar_frame.
+    """
+    # Clear old grid (if any)
+    for child in calendar_grid.winfo_children():
+        child.destroy()
+
+    today = date.today()
+    year, month = today.year, today.month
+
+    # Title: "Month YYYY"
+    cal_title.config(text=f"{calendar.month_name[month]} {year}")
+
+    # Prepare calendar weeks (Monday first)
+    cal = calendar.Calendar(firstweekday=0)  # 0=Monday, 6=Sunday
+    weeks = cal.monthdatescalendar(year, month)
+
+    # Day-of-week headers
+    headers = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    for col, h in enumerate(headers):
+        lbl = tk.Label(calendar_grid, text=h, font=("TkDefaultFont", 9, "bold"))
+        lbl.grid(row=0, column=col, padx=2, pady=2, sticky="nsew")
+
+    # Default background (for non-highlight)
+    default_bg = calendar_grid.cget("bg")
+
+    # Dates grid
+    for r, week in enumerate(weeks, start=1):
+        for c, d in enumerate(week):
+            is_current_month = (d.month == month)
+            is_today = (d == today)
+            fg = "black" if is_current_month else "#9A9A9A"
+            bg = "#FFF2A8" if is_today else default_bg  # soft highlight for today
+            cell = tk.Label(
+                calendar_grid,
+                text=str(d.day),
+                fg=fg,
+                bg=bg,
+                width=4,
+                relief="ridge",
+                borderwidth=1
+            )
+            cell.grid(row=r, column=c, padx=1, pady=1, sticky="nsew")
+
+    # Make columns expand evenly
+    for i in range(7):
+        calendar_grid.grid_columnconfigure(i, weight=1)
+
 # --- UI setup ---
 
 # Create the main window
@@ -150,6 +205,19 @@ save_qr_button.grid(row=2, column=0, padx=5, pady=5, sticky="we", columnspan=2)
 qr_label = tk.Label(root)  # will display the QR image
 qr_label.pack(pady=8)
 
+# --- Calendar section (NEW) ---
+calendar_frame = tk.LabelFrame(root, text="Current Month")
+calendar_frame.pack(pady=10, fill="x")
+
+cal_title = tk.Label(calendar_frame, text="", font=("TkDefaultFont", 10, "bold"))
+cal_title.pack(pady=(6, 2))
+
+calendar_grid = tk.Frame(calendar_frame)
+calendar_grid.pack(pady=(0, 6), fill="x")
+
+# Build the calendar now
+build_current_month_calendar()
+
 # Status labels
 result_label = tk.Label(root, text="")
 result_label.pack()
@@ -159,5 +227,3 @@ result_label_qr.pack()
 
 # Run the application
 root.mainloop()
-
-
