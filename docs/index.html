@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>CapCode</title>
+<meta name="claude:search" content="A small utility app with a text box and one-tap tools: capitals, remove quotes, spell check, add 21 days to a date, drawing file names to an Excel table, renaming DWGs to match PDFs, QR codes, a colour picker and a month calendar with week numbers. Orange and white, with tabs on a phone and all tools side by side on a computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Text, drawing file, QR code, colour and calendar tools.">
+<meta name="theme-color" content="#ff6a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CapCode">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="text">
+
+<header>
+  <h1>CapCode</h1>
+  <svg viewBox="0 0 120 48" aria-hidden="true"><path d="M31 21a10 10 0 1 0 0 14M48 28h17M59 21l8 7-8 7M111 14a17 17 0 1 0 0 24" fill="none" stroke="currentColor" stroke-width="7"/></svg>
+</header>
+
+<main>
+  <section id="input" data-on="text qr">
+    <h2><label for="text">Text</label></h2>
+    <textarea id="text" rows="8" placeholder="Type or paste here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <div class="row three">
+      <button id="copy">Copy</button>
+      <button id="undo" disabled>Undo</button>
+      <button id="clear">Clear</button>
+    </div>
+  </section>
+
+  <section id="texttools" data-on="text">
+    <h2>Text tools</h2>
+    <div class="row">
+      <button id="caps" class="main">ALL CAPS</button>
+      <button id="quotes">Remove " quotes</button>
+      <button id="spell">Spell check</button>
+      <button id="date21">Add 21 days to date</button>
+      <button id="table" class="wide">Drawing files to Excel table</button>
+    </div>
+    <p class="note">Each tool changes the text above and copies the result. Dates can be 25/12/2026 or 2026-12-25.</p>
+  </section>
+
+  <section id="qr" data-on="qr">
+    <h2>QR code</h2>
+    <div id="qrbox"><p id="qrempty">Enter some text to make a QR code.</p><canvas id="qrcanvas" role="img" aria-label="QR code of the text" hidden></canvas></div>
+    <label class="range" for="qrsize"><span>Size</span><input id="qrsize" type="range" min="4" max="40" value="8"><output id="qrdims" for="qrsize"></output></label>
+    <button id="qrsave" class="main" disabled>Save QR</button>
+  </section>
+
+  <section id="files" data-on="files">
+    <h2>Files</h2>
+    <h3>Copy a file list</h3>
+    <p class="note">Puts the file names into the text box and copies them.</p>
+    <div class="row">
+      <label class="button">Choose folder<input id="listfolder" type="file" webkitdirectory multiple></label>
+      <label class="button">Choose files<input id="listfiles" type="file" multiple></label>
+    </div>
+    <h3>Rename DWGs to match PDFs</h3>
+    <p class="note">Matches A00-01 in a DWG name to A00.01 in a PDF name. You see every change before anything happens.</p>
+    <div id="dwgdirect" hidden>
+      <button id="dwgfolder" class="main full">Choose folder and rename</button>
+    </div>
+    <div id="dwgzip">
+      <label class="button main full">Choose DWGs and PDFs<input id="dwgfiles" type="file" multiple></label>
+      <p class="note">This browser can't rename files in place, so you get a ZIP of renamed copies. Your originals stay as they are.</p>
+    </div>
+  </section>
+
+  <section id="colour" data-on="colour">
+    <h2>Colour picker</h2>
+    <div id="swatch"><output id="rgb">(255, 106, 16)</output><output id="hex">#FF6A10</output></div>
+    <div class="row">
+      <button id="eyedrop" class="wide" hidden>Pick from screen</button>
+      <label class="button">Pick from photo<input id="photo" type="file" accept="image/*"></label>
+      <label class="button">Choose colour<input id="colourinput" type="color" value="#ff6a10"></label>
+    </div>
+    <div id="photobox" hidden>
+      <p class="note">Tap the photo to pick a colour.</p>
+      <canvas id="photocanvas"></canvas>
+    </div>
+    <div class="row">
+      <button id="copyrgb" class="main">Copy RGB</button>
+      <button id="savepng">Save PNG</button>
+      <label class="select wide" for="pngsize"><span>PNG size</span><select id="pngsize"></select></label>
+    </div>
+  </section>
+
+  <section id="calendar" data-on="calendar">
+    <h2 id="caltitle">Calendar</h2>
+    <table><thead><tr><th scope="col">Wk</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th><th scope="col">Sun</th></tr></thead><tbody id="calbody"></tbody></table>
+  </section>
+</main>
+
+<nav aria-label="Tools">
+  <button data-tab="text"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13"/></svg>Text</button>
+  <button data-tab="files"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 3h9v10H3z"/></svg>Files</button>
+  <button data-tab="qr"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z"/></svg>QR</button>
+  <button data-tab="colour"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg>Colour</button>
+  <button data-tab="calendar"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>Calendar</button>
+</nav>
+
+<p id="status" role="status" aria-live="polite"></p>
+
+<dialog id="dialog" aria-labelledby="dtitle">
+  <h2 id="dtitle"></h2>
+  <p id="dnote"></p>
+  <ul id="dlist"></ul>
+  <div class="row"><button id="dcancel">Cancel</button><button id="dok" class="main">Apply</button></div>
+</dialog>
+
+<script src="vendor/qrcode.js"></script>
+<script src="tools.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
